@@ -92,8 +92,8 @@ html[lang=ja] body,html[lang=ja] p{line-height:1.9}
 .col p{color:var(--ink-2);margin:0;font-size:1rem}
 .col .more{margin-top:auto;padding-top:1.1rem;font-size:.94rem;font-weight:500;border-bottom:1px solid var(--line-2);align-self:flex-start;padding-bottom:.15rem}
 .col .more:hover{border-color:currentColor}
-.col.aleph{border-top-color:var(--aleph)}
-.col.aleph h3,.col.aleph .more{color:var(--aleph)}
+.col.aleph{border-top-color:var(--ink)}
+.col.aleph h3,.col.aleph .more{color:var(--ink)}
 
 /* principle & interactive glyph ---------------------------------------- */
 .name{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:3.5rem;align-items:start}
