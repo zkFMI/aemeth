@@ -72,7 +72,7 @@ COPY = {
    ('Pilot 01 · Market Infrastructure', 'zkFMI Infrastructure Pilot', 'Test private trading, central clearing and DvP, or a 60-day USDC/EURC netting dry run on testnets.', 'View Pilots on zkfmi.com', ZK + '#pilot'),
    ('Pilot 02 · Recurring Receivables', 'Aethel Receivables Pilot', 'Test B2B, payroll, or B2C receivable workflows with separate role keys on sandbox rails.', 'View Pilot on aethel.fi', AETHEL + '#pilot'),
   ],
-  'gate_h3': 'Open Source & Pre-Audit Transparency',
+  'gate_h3': 'Open Source & Audits',
   'gate_p': 'Open-source Rust and Solidity with no token and zero custody. Pilots use anonymized data and testnets; third-party security audits precede live funds.',
   'eng_a': 'Explore zkFMI Pilots', 'eng_b': 'View on GitHub',
 
@@ -121,7 +121,7 @@ COPY = {
    ('Pilot 01 · 金融市場インフラ', 'zkFMI インフラ検証パイロット', '秘匿取引・清算・DvP サンドボックス、または既存カストディ口座での 60 日ネッティング検証を選べます。', 'zkfmi.com でパイロットを見る', ZK + 'ja/#pilot'),
    ('Pilot 02 · 継続支払・債権ファイナンス', 'Aethel 債権ファイナンス検証', 'B2B・給与・B2C 契約をモデルに、役割ごとの鍵分離とテスト決済を一通り検証します。', 'aethel.fi でパイロットを見る', AETHEL + 'ja/#pilot'),
   ],
-  'gate_h3': 'オープンソース公開と第三者監査',
+  'gate_h3': 'オープンソースと第三者監査',
   'gate_p': '独自トークンなし・資金不保持のオープンソース（Rust / Solidity）。検証は匿名データとテストネット限定で、本番前に第三者監査を実施します。',
   'eng_a': 'zkFMI パイロット案内', 'eng_b': 'GitHub を見る',
 
