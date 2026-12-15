@@ -1,6 +1,6 @@
-"""Build the bilingual, dependency-free æmeth site for GitHub Pages.
+"""Build the zero-base bilingual, dependency-free æmeth site for GitHub Pages.
 
-python3 build.py            -> public/  (English at /, Japanese at /ja/)
+python3 build.py                  -> public/  (English at /, Japanese at /ja/)
 WORDMARK=Æmeth python3 build.py   -> same, with the capital ligature wordmark
 """
 from pathlib import Path
@@ -10,8 +10,8 @@ import shutil
 
 ROOT = Path(__file__).parent
 OUT = ROOT / 'public'
-BASE = (os.environ.get('SITE_URL') or 'https://zkfmi.github.io/aemeth').rstrip('/')   # SITE_URL=https://aemeth.fi once the domain is live
-WORDMARK = os.environ.get('WORDMARK', 'æmeth')          # 'æmeth' or 'Æmeth'
+BASE = (os.environ.get('SITE_URL') or 'https://aemeth.fi').rstrip('/')
+WORDMARK = os.environ.get('WORDMARK', 'æmeth')
 ZK = 'https://zkfmi.com/'
 AETHEL = 'https://aethel.fi/'
 GITHUB = 'https://github.com/zkFMI'
@@ -25,7 +25,6 @@ GLYPH_HERO = (ROOT / 'brand' / ('ae-upper-italic.path' if WORDMARK[0] == 'Æ' el
 
 
 def wm(cls=''):
-    """The wordmark: the ligature is one span so it can be coloured and erased."""
     lig, rest = WORDMARK[0], WORDMARK[1:]
     uc = ' uc' if lig == 'Æ' else ''
     return f'<span class="wm{uc}{(" " + cls) if cls else ""}"><span class="ae">{lig}</span>{rest}</span>'
@@ -33,195 +32,104 @@ def wm(cls=''):
 
 COPY = {
  'en': {
-  'title': f'{WORDMARK} — financial infrastructure that settles what it cannot read',
-  'description': f'{WORDMARK} develops zkFMI, a research stack for markets, clearing and settlement that act on proofs and commitments instead of reading the data, and Aethel, a payment-stream receivables application built on it.',
-  'nav': [('build', 'What we build'), ('works', 'How it works'), ('evidence', 'Evidence'), ('name', 'The name'), ('pilot', 'Work with us')],
-  'eyebrow': f'{WORDMARK} · developer of zkFMI · aemeth.fi',
-  'h1': 'The state moves only while the proof holds.',
-  'lede': f'{WORDMARK} builds financial market infrastructure in which the venue never sees the order, the settlement layer never sees the amount, and every state change is accepted only against a proof. The stack is zkFMI. The first application is Aethel.',
-  'cta': 'How it works', 'cta2': 'Work with us',
-  'hero_note': ['Research stack', 'Rust · MIT', 'Post-quantum', 'No token', 'Custodies nothing'],
+  'title': f'{WORDMARK} — Proof-Gated Financial Market Infrastructure',
+  'description': f'{WORDMARK} builds non-custodial, post-quantum financial market infrastructure (zkFMI) and programmable payment-stream receivables (Aethel).',
+  'nav': [('pillars', 'Products'), ('principle', 'Principle'), ('engage', 'Engage')],
+  'nav_ext': [('zkFMI', ZK), ('Aethel', AETHEL)],
+  'eyebrow': f'{WORDMARK} · Financial Infrastructure Studio · aemeth.fi',
+  'h1': 'State moves only while the proof holds.',
+  'lede': f'{WORDMARK} designs non-custodial, post-quantum financial market infrastructure and institutional applications where clearing, netting, and settlement execute strictly against cryptographic proof—never custodial discretion.',
+  'cta': 'Explore zkFMI', 'cta_href': ZK,
+  'cta2': 'Institutional Pilots', 'cta2_href': '#engage',
+  'hero_note': ['Zero Custody', 'Zero-TEE Post-Quantum', 'Open-Source Rust & Solidity', 'No Token'],
   'glyph_cap': f'{WORDMARK[0]} — the letter that has to stay',
 
-  'build_eb': 'What we build',
-  'build_h2': 'One stack. One application. Pilots with the people who would run it.',
-  'build_p': f'Everything {WORDMARK} publishes is source, measured on stated hardware, with the limits written next to the numbers.',
-  'cols': [
-   ('Technology', 'zkFMI', 'A programmable financial market infrastructure engine: proof-carrying payment instructions, a commitment ledger, oblivious venues, anonymous eligibility, a decentralized CCP, non-custodial Zero-TVL EVM stablecoin netting (Circle USDC/EURC), and full post-quantum paths (Ed25519+ML-DSA-65, X25519+ML-KEM-768, VOLE-in-the-Head proofs). Nine repositories composed through explicit ports rather than shared state.', 'zkfmi.com', ZK, ''),
-   ('Application', 'Aethel', 'Programmable payment-stream receivables. A signed payment stream becomes a receivable; independent credit assessors, guarantors, liquidity providers and servicers act on it with separately signed authority, settling through zkFMI, an attested rail, or the non-custodial EVM stablecoin rail.', 'aethel.fi', AETHEL, 'aleph'),
-   ('Evaluation', 'Joint pilots', 'A concrete confidentiality or intraday-liquidity problem, a scoped transaction path and acceptance criteria agreed in advance—from 60-day zero-capital-risk stablecoin netting pilots with Swiss and EEA custodians, treasuries and PSPs to full Avalanche L1 FMI evaluations.', 'What a pilot looks like', '#pilot', ''),
+  'pil_eb': 'Two Pillars',
+  'pil_h2': 'One infrastructure engine. One flagship application.',
+  'pil_p': 'Each product solves a distinct institutional layer and links cleanly without duplicating custody or state.',
+  'pillars': [
+   ('01 · Infrastructure Engine', 'zkFMI', 'Programmable Financial Market Infrastructure Engine. Modularizes core central-bank, CCP, and CSD settlement mechanics (DvP Models 1–3, multilateral netting, margin, default waterfalls) into a Zero-TEE, post-quantum engine—starting commercially with Non-Custodial, Zero-TVL Multilateral Stablecoin Settlement (USDC/EURC) across institutional vaults.', 'Explore zkfmi.com', ZK, ''),
+   ('02 · Receivables Application', 'Aethel', 'Programmable Payment-Stream Receivables. Separates origination, credit underwriting, confidential guarantees, funding, and servicing across independent regulated providers under scoped cryptographic authority—settling across EVM stablecoins, zkFMI, or attested bank rails without holding cash.', 'Explore aethel.fi', AETHEL, 'aleph'),
   ],
 
-  'works_eb': 'How it works',
-  'works_h2': 'Decide anywhere. Instruct once. Settle without reading.',
-  'works_p': 'A value enters as a commitment and stays sealed through three layers. The market decides on it, the instruction carries it with its proofs, and the ledger moves it against those proofs. Nobody along the way opens it.',
-  'flow': [
-   ('01 · DECIDE', 'Venue', ['QOMM or OCLOB evaluate prices inside', 'multi-party computation. The best price', 'is proven minimal, never revealed.']),
-   ('02 · INSTRUCT', 'zkPI', ['One typed instruction: range proofs,', 'nullifier, deadline, quorum signature.', 'Checkable by anyone, on any node.']),
-   ('03 · SETTLE', 'DeFMI', ['A non-EVM Avalanche L1 verifies the', 'proofs and moves both legs together,', 'or neither.']),
+  'pr_eb': 'The Principle',
+  'pr_h2': 'A letter that makes the state machine move.',
+  'quote': 'Write אמת (truth) on the clay and the golem walks. Erase the first letter and מת remains: frozen.',
+  'name_p': f'{WORDMARK} encodes that invariant into market infrastructure. A cryptographic proof is the first letter: while it verifies, obligations clear and settle; remove it and state cannot move, regardless of operator consensus. The historical spelling Aemeth appears in John Dee’s Sigillum Dei Aemeth; æ writes the ligature as one mark.',
+  'laws': [
+   ('Non-Custodial by Construction', 'Zero client signing keys, zero omnibus accounts, and zero pooled smart-contract TVL.'),
+   ('Confidentiality Without Hardware Trust', 'Distributed MPC and zero-knowledge proofs—never single-vendor TEE hardware enclaves.'),
+   ('Post-Quantum Permanence', 'Hybrid NIST FIPS post-quantum signatures, key exchange, and hash-based proofs across every boundary.'),
   ],
-  'flow_seal': 'C = commitment', 'flow_spine': 'the same commitment, never opened',
-  'flow_note': 'Conceptual view. Which venue, proof path and trust assumptions apply depends on the deployment; the exact boundaries are in the wire specification and on the trust-boundary page.',
-  'modules': [
-   ('instruction', 'zkPI', 'Zero-knowledge payment instruction: what it commits to, what a venue checks, the wire layout and the verifier.', ZK + 'docs/zkpi.html', ''),
-   ('ledger', 'DeFMI', 'A settlement layer that never reads the trade. Commitments on a non-EVM Avalanche L1; both legs move, or neither.', ZK + 'docs/defmi.html', ''),
-   ('eligibility', 'DeKYX', 'Decentralized know-your-X. Prove only the qualification one action needs—including unlinkable cohort Merkle VOLE-in-the-Head post-quantum presentations—without exposing an identity record.', ZK + 'docs/dekyx.html', ''),
-   ('clearing', 'DeCCP', 'Decentralized central counterparty. Threshold-governed clearing books, margin, confidential guarantees, loss waterfall, plus a non-custodial Zero-TVL EVM stablecoin netting router (Circle USDC/EURC on Ethereum, Avalanche, Base).', ZK + 'docs/deccp.html', ''),
-   ('venue · rfq', 'QOMM', 'Query-oblivious market making. A request for quote priced inside a seven-node MPC over hybrid PQ TLS; the best quote is proved minimal and settled unopened.', ZK + 'docs/qomm.html', ''),
-   ('venue · order book', 'OCLOB', 'Oblivious continuous limit order book. Side, price, size and identity stay hidden from the operator until matching is done.', ZK + 'docs/oclob.html', ''),
-   ('build', 'Workflow DSL & SDK', 'Define who may change which rights, obligations and balances, run it on its own ledger, add settlement when the rails exist.', ZK + 'docs/build-applications.html', ''),
-   ('application', 'Aethel', 'Payment-stream receivables: credit, guarantees, funding and servicing by independent providers, settled through zkFMI, an attested rail, or the EVM stablecoin rail.', AETHEL, 'app'),
-  ],
-  'works_a': 'Architecture', 'works_b': 'Source on GitHub',
-
-  'ev_eb': 'Evidence, dated',
-  'ev_h2': 'Working research. Numbers with an artifact behind them.',
-  'ev_p': 'These are the headline measurements zkFMI publishes, on the hardware and at the widths stated there. They are reproduced here unchanged; the measurement page has the method and the run records.',
-  'stats': [
-   ('7.0 ms', 'to settle one DvP on 64-bit Bulletproof rails, one core'),
-   ('3,424 B', 'settlement package on the wire at that width'),
-   ('217 / s', 'settlements verified by one node on 8 workers'),
-   ('96 B', 'proof that the ledger agrees with an external register, any size'),
-   ('5 validators', 'non-EVM Avalanche L1, state roots agree across a restart'),
-  ],
-  'dated': 'as published on zkfmi.com · updated 2026-12-15 (core benchmark records from 2026-09-12; full 9-repo PQC and EVM stablecoin rail verified 2026-12-13)',
-  'bd_h3': 'What this is not',
-  'bd_p': 'A research implementation. Not independently audited. It custodies nothing and there is no token. All nine repositories carry post-quantum paths and the immutable Zero-TVL EVM stablecoin router (StablecoinNettingRouter.sol) is verified against all seven live Circle USDC/EURC on-chain DOMAIN_SEPARATOR() contracts and live local EVM runs, but independent third-party smart-contract and cryptographic audits are mandatory before routing production client funds. No deployment has run across independent organisations, a real WAN, HSM-held keys or a legal finality regime.',
-  'ev_a': 'Status: what is not production', 'ev_b': 'Measurements',
-
-  'name_eb': 'The name',
-  'name_h2': 'A letter that makes the thing move.',
-  'quote': 'Write אמת, truth, on the clay and the golem walks. Erase the first letter and מת remains: dead.',
-  'name_p': f'{WORDMARK} keeps that rule. A proof is the letter. While it holds, the state machine may move; take it away and nothing in the ledger changes, however much everyone else agrees. The spelling Aemeth is the historical one, from John Dee’s Sigillum Dei Aemeth; æ is the same word written as one letter.',
   'src': [('Golem legend, Jewish Museum Berlin', 'https://www.jmberlin.de/en/golem-from-mysticism-to-minecraft'), ('Sigillum Dei Aemeth, Sloane MS 3188', 'https://www.esotericarchives.com/dee/sl3188.htm')],
   'erase': 'Erase the letter', 'restore': 'Write it back',
   'state_on': 'proof holds · state may move', 'state_off': 'no proof · state frozen',
 
-  'pilot_eb': 'Work with us',
-  'pilot_h2': 'Bring a real workflow. Define what success means before we run it.',
-  'pilot_p': 'We are looking for financial institutions, market operators and infrastructure teams who need to transact on shared infrastructure without exposing every input to it.',
-  'steps': [
-   ('Scope the problem', 'The transaction, the participants, and which inputs must stay confidential from whom.'),
-   ('Agree the evaluation', 'Disclosure, correctness, integration with existing systems and failure recovery, written down as acceptance criteria.'),
-   ('Run and inspect', 'Exercise the chosen path on zkFMI, inspect the artifacts, and record the gaps before any wider deployment.'),
+  'eng_eb': 'Institutional Engagement',
+  'eng_h2': 'Two zero-capital-risk evaluation tracks.',
+  'eng_p': 'Structured for regulated custodians, commodity and corporate treasuries, EEA payment service providers, and market infrastructure teams.',
+  'tracks': [
+   ('Track A · Multilateral Settlement', '60-Day Zero-Capital-Risk Netting Pilot', '30-day anonymized historical liquidity compression diagnostic followed by a 30-day testnet vault dry-run across Taurus, Sygnum, Fireblocks, or Safe.', 'View 60-Day Pilot on zkfmi.com', ZK + 'pilot.html'),
+   ('Track B · Receivables & Credit', 'Multi-Provider Receivables PoC', 'Evaluate separated origination, credit underwriting, confidential guarantee cover, and pluggable settlement rails with your own role keys.', 'View PoC on aethel.fi', AETHEL + '#pilot'),
   ],
-  'who': 'There is no sales process and no form. The work is public: open an issue or a discussion on the zkFMI organisation, or start from the repositories.',
-  'pilot_a': 'zkFMI on GitHub', 'pilot_b': 'Get started',
+  'gate_h3': 'Governance, Custody & Pre-Production Audit Gate',
+  'gate_p': 'Released as open-source Rust and Solidity with no protocol token and zero custody of client funds or signing keys. Production routing of live client capital is strictly gated on independent third-party smart-contract and cryptographic audits, HSM key-management integration, and jurisdiction-specific legal finality sign-off. All 60-day institutional pilots execute exclusively on anonymized historical datasets and non-custodial testnet vaults with zero live capital exposure.',
+  'eng_a': '60-Day Pilot Guide', 'eng_b': 'GitHub Organization',
 
-  'f_tag': f'{WORDMARK} (Aemeth) · developer of zkFMI',
-  'f_note': f'{WORDMARK} is the project brand; zkFMI is the technology; Aethel is the receivables application. Research status and limits are stated on every page that makes a claim.',
+  'f_tag': f'{WORDMARK} (Aemeth) · Financial Infrastructure Studio',
+  'f_note': f'{WORDMARK} develops zkFMI (infrastructure engine) and Aethel (programmable receivables). Zero custody, no protocol token.',
   'skip': 'Skip to content', 'lang': '日本語', 'lang_href': 'ja/', 'lang_code': 'ja', 'navlabel': 'Main',
  },
  'ja': {
-  'title': f'{WORDMARK} — 読まずに決済する金融市場インフラ',
-  'description': f'{WORDMARK}（Aemeth）は、証明とコミットメントだけを根拠に市場・清算・決済が動く研究実装 zkFMI と、その上の支払ストリーム債権アプリケーション Aethel を開発しています。',
-  'nav': [('build', 'つくっているもの'), ('works', '仕組み'), ('evidence', '実行記録'), ('name', '名前の由来'), ('pilot', '共同実証')],
-  'eyebrow': f'{WORDMARK} · zkFMI の開発元 · aemeth.fi',
+  'title': f'{WORDMARK} — 暗号証明で確定する金融市場インフラ',
+  'description': f'{WORDMARK}（Aemeth）は、非カストディ・耐量子対応の金融市場インフラ基盤（zkFMI）と、支払ストリーム債権アプリケーション（Aethel）を開発しています。',
+  'nav': [('pillars', 'プロダクト'), ('principle', '設計原理'), ('engage', '共同実証')],
+  'nav_ext': [('zkFMI', ZK + 'ja/'), ('Aethel', AETHEL + 'ja/')],
+  'eyebrow': f'{WORDMARK} · 金融市場インフラ開発スタジオ · aemeth.fi',
   'h1': '証明が成り立つ間だけ、状態が動く。',
-  'lede': f'{WORDMARK}は、取引所が注文を見ず、決済層が金額を見ず、それでも状態の変化はすべて証明と引き換えにしか受け付けない金融市場インフラをつくっています。技術体系がzkFMI、最初のアプリケーションがAethelです。',
-  'cta': '仕組みを見る', 'cta2': '共同実証について',
-  'hero_note': ['研究実装', 'Rust · MIT', '耐量子対応', 'トークンなし', '資産を預からない'],
+  'lede': f'{WORDMARK}は、顧客資金や秘密鍵を一切預からず、清算・ネッティング・決済のすべての状態遷移を暗号証明のみによって確定する耐量子金融市場インフラおよび機関向けアプリケーションを開発しています。',
+  'cta': 'zkFMI を見る', 'cta_href': ZK + 'ja/',
+  'cta2': '共同実証について', 'cta2_href': '#engage',
+  'hero_note': ['非カストディ', 'Zero-TEE・耐量子', 'Rust & Solidity', 'トークンなし'],
   'glyph_cap': f'{WORDMARK[0]} — 消してはいけない一文字',
 
-  'build_eb': 'つくっているもの',
-  'build_h2': '一つの技術体系。一つのアプリケーション。そして、実際に運用する人との実証。',
-  'build_p': f'{WORDMARK}が公開するものはすべてソースコードで、明記した機材で計測し、数字の隣に限界を書いています。',
-  'cols': [
-   ('技術', 'zkFMI', '証明を伴う決済指図、コミットメント台帳、注文を見ない市場、匿名資格確認、分散型清算機関、非カストディ・Zero-TVL の EVM ステーブルコイン相殺（Circle USDC/EURC）、および全リポジトリ横断の耐量子暗号経路（Ed25519+ML-DSA-65、X25519+ML-KEM-768、VOLE-in-the-Head 証明）を備えたプログラマブル FMI エンジン。9 つのリポジトリを明示的なポートで組み合わせています。', 'zkfmi.com', ZK + 'ja/', ''),
-   ('アプリケーション', 'Aethel', '支払ストリームをそのまま債権として扱う仕組み。署名済みの支払ストリームが債権になり、独立した与信・保証・資金供給・回収の事業者がそれぞれ署名した権限で関わり、zkFMI、attested レール、または非カストディ EVM ステーブルコインレールで決済します。', 'aethel.fi', AETHEL + 'ja/', 'aleph'),
-   ('評価', '共同実証', '機密にしたい具体的な情報や日中流動性圧縮の課題、範囲を絞った取引経路、先に合意した受入基準。スイス・EEA のカストディアン、事業会社財務、PSP との資金リスクゼロ 60 日ステーブルコイン相殺実証から、Avalanche L1 全体評価まで進めます。', '実証の進め方', '#pilot', ''),
+  'pil_eb': '二つの柱',
+  'pil_h2': '一つの基盤エンジン。一つの旗艦アプリケーション。',
+  'pil_p': 'インフラ層と業務アプリケーション層を明確に分離し、カストディや正本状態を重複させずに連携します。',
+  'pillars': [
+   ('01 · 金融市場インフラ基盤', 'zkFMI', 'プログラマブル金融市場インフラ（FMI）エンジン。日銀ネット・JSCC・ほふりに相当する伝統的市場機構（DvP 1〜3、多者間ネッティング、証拠金、デフォルト・ウォーターフォール）を Zero-TEE・耐量子暗号で構成可能にし、商業フェーズ1として既存カストディ Vault 間の非カストディ・Zero-TVL ステーブルコイン相殺（USDC/EURC）を提供します。', 'zkfmi.com を見る', ZK + 'ja/', ''),
+   ('02 · 債権化アプリケーション', 'Aethel', 'プログラム可能な支払ストリーム債権基盤。組成・与信審査・秘匿保証・資金供給・回収管理を独立した規制事業者の限定権限へ分離し、Aethel 自身は資金を保有せず EVM ステーブルコイン・zkFMI・銀行 attested レールの 3 系統で決済します。', 'aethel.fi を見る', AETHEL + 'ja/', 'aleph'),
   ],
 
-  'works_eb': '仕組み',
-  'works_h2': 'どこで決めてもよい。指図は一度。決済は読まずに。',
-  'works_p': '値はコミットメントとして入り、三つの層を封をしたまま通ります。市場はその上で判断し、指図は証明と一緒にそれを運び、台帳は証明と引き換えに動かします。途中で誰も開きません。',
-  'flow': [
-   ('01 · 決める', '取引所', ['QOMMやOCLOBが、秘密分散した入力の上で', '価格を評価。最良価格であることは', '明かさずに証明します。']),
-   ('02 · 指図する', 'zkPI', ['型の決まった指図一つ。範囲証明、', 'nullifier、期限、閾値署名。', '誰でも、どのノードでも検証できます。']),
-   ('03 · 決済する', 'DeFMI', ['非EVMのAvalanche L1が証明を検証し、', '両方の足を同時に動かすか、', 'どちらも動かさないかのどちらかです。']),
+  'pr_eb': '設計原理',
+  'pr_h2': '状態機械を動かす、一文字。',
+  'quote': '粘土に אמת（真理）と記せばゴーレムは動き出し、先頭の一文字を消せば מת（停止）が残る。',
+  'name_p': f'{WORDMARK}はこの不変条件を金融市場インフラへ実装しています。暗号証明がその一文字です。証明が検証される限り債務は清算・決済され、証明を欠けば運営者の合意があっても台帳の状態は動きません。Aemeth はジョン・ディーの Sigillum Dei Aemeth に由来する歴史的綴りであり、æ はその合字です。',
+  'laws': [
+   ('構造的な非カストディ原則', '顧客署名鍵の不保持、オムニバス口座の不保持、スマートコントラクト上の Zero-TVL。'),
+   ('ハードウェア非依存の秘匿計算', '単一ベンダーの TEE（SGX 等）に依存せず、分散 MPC とゼロ知識証明で機密性を担保。'),
+   ('耐量子暗号の標準実装', 'すべての承認・通信・証明境界に NIST FIPS 準拠のハイブリッド耐量子暗号とハッシュベース証明を配備。'),
   ],
-  'flow_seal': 'C = コミットメント', 'flow_spine': '同じコミットメント。一度も開かれない',
-  'flow_note': '概念図です。どの取引所・証明経路・信頼前提が適用されるかは構成によります。正確な境界はwire仕様と信頼境界のページにあります。',
-  'modules': [
-   ('指図', 'zkPI', 'ゼロ知識証明付き決済指図。何をコミットし、市場が何を確かめ、wire上でどう並ぶか、検証器まで。', ZK + 'ja/docs/zkpi.html', ''),
-   ('台帳', 'DeFMI', '取引の中身を読まない決済層。非EVMのAvalanche L1上のコミットメント。両方の足が動くか、どちらも動かないか。', ZK + 'ja/docs/defmi.html', ''),
-   ('資格', 'DeKYX', '分散型 Know Your X。一つの行為に必要な資格だけを証明（非連結コホート Merkle VOLE-in-the-Head 耐量子提示を含む）し、アプリケーションは本人情報を受け取らない。', ZK + 'ja/docs/dekyx.html', ''),
-   ('清算', 'DeCCP', '分散型清算機関。閾値承認で統治する清算簿、証拠金、秘匿保証枠、損失負担順序に加え、非カストディ・Zero-TVL の EVM ステーブルコイン相殺ルーター（Ethereum / Avalanche / Base 上の Circle USDC/EURC）を備える。', ZK + 'ja/docs/deccp.html', ''),
-   ('市場 · 見積', 'QOMM', '依頼を見ない見積市場。ハイブリッド耐量子 TLS 上の 7 ノード MPC で見積依頼を値付けし、最良見積を開かずに証明して決済。', ZK + 'ja/docs/qomm.html', ''),
-   ('市場 · 指値板', 'OCLOB', '注文を見ない連続指値板。照合が終わるまで、売買の向き・価格・数量・参加者を運営者から隠す。', ZK + 'ja/docs/oclob.html', ''),
-   ('構築', 'Workflow DSL & SDK', '誰がどの権利・義務・残高を変えてよいかを定義し、専用の台帳で動かし、レールが揃ったら決済を足す。', ZK + 'ja/docs/build-applications.html', ''),
-   ('アプリケーション', 'Aethel', '支払ストリーム債権。与信・保証・資金供給・回収を独立した事業者が担い、zkFMI・attested レール・EVM ステーブルコインレールで決済。', AETHEL + 'ja/', 'app'),
-  ],
-  'works_a': '全体構成', 'works_b': 'GitHubのソース',
-
-  'ev_eb': '実行記録',
-  'ev_h2': '動く研究実装。すべての数字に成果物がある。',
-  'ev_p': 'zkFMIが公開している代表的な計測値を、そこに書かれた機材と幅のまま転記しています。計測方法と実行記録は計測ページにあります。',
-  'stats': [
-   ('7.0 ms', '64-bit Bulletproof、1コアでDvP一件を決済'),
-   ('3,424 B', 'その幅での決済パッケージのwireサイズ'),
-   ('217 / s', '1ノード8ワーカーで検証した決済件数'),
-   ('96 B', '台帳と外部登録簿の一致を示す証明。規模によらず同じ長さ'),
-   ('5 validators', '非EVM Avalanche L1。再起動をまたいで状態ルートが一致'),
-  ],
-  'dated': 'zkfmi.com の公開値 · 2026-12-15 更新（基盤計測記録は 2026-09-12 時点、9 リポジトリ耐量子実装と EVM ステーブルコインレールは 2026-12-13 検証）',
-  'bd_h3': 'これは何でないか',
-  'bd_p': '研究実装であり、独立第三者監査は未実施です。資産を預からず、トークンもありません。9 リポジトリ全体の耐量子暗号経路と不変・Zero-TVL の EVM ステーブルコインルーター（StablecoinNettingRouter.sol）は、Circle 公式 7 コントラクトのオンチェーン DOMAIN_SEPARATOR() 照合およびローカル EVM 実機検証を通過していますが、本番資金の投入前には独立した第三者スマートコントラクト・暗号監査が必須です。独立組織間・実 WAN・HSM 鍵・法的ファイナリティ下での本番運用はまだありません。',
-  'ev_a': '本番でないもの', 'ev_b': '計測値',
-
-  'name_eb': '名前の由来',
-  'name_h2': 'ものを動かす、一文字。',
-  'quote': '粘土に אמת（真理）と書くとゴーレムは歩き出す。先頭の一文字を消すと מת（死）が残り、止まる。',
-  'name_p': f'{WORDMARK}はこの規則をそのまま持ち込んでいます。証明がその一文字です。証明が成り立つ間だけ状態機械は動け、取り去れば、他の全員が同意していても台帳は変わりません。Aemethという綴りはジョン・ディーの Sigillum Dei Aemeth に見える歴史的なもので、æはその同じ語を一文字で書いた形です。',
   'src': [('ゴーレム伝説（ベルリン・ユダヤ博物館）', 'https://www.jmberlin.de/en/golem-from-mysticism-to-minecraft'), ('Sigillum Dei Aemeth, Sloane MS 3188', 'https://www.esotericarchives.com/dee/sl3188.htm')],
   'erase': '文字を消す', 'restore': '書き戻す',
-  'state_on': '証明あり · 状態は動ける', 'state_off': '証明なし · 状態は止まる',
+  'state_on': '証明あり · 状態は遷移可能', 'state_off': '証明なし · 状態は凍結',
 
-  'pilot_eb': '共同実証',
-  'pilot_h2': '実際の業務を持ち込み、動かす前に「何をもって成功とするか」を決める。',
-  'pilot_p': '共有の基盤で取引しながら、入力のすべてをその基盤に見せたくない金融機関・市場運営者・基盤チームを探しています。',
-  'steps': [
-   ('課題を絞る', '対象の取引、参加者、そして誰に対して何を秘匿すべきかを整理します。'),
-   ('評価条件を決める', '開示範囲、正しさ、既存システムとの接続、障害からの復旧を、受入基準として書き出します。'),
-   ('動かして確認する', '選んだ経路をzkFMIで実行し、成果物を確認し、展開前に埋まっていない点を記録します。'),
+  'eng_eb': '機関向け共同実証',
+  'eng_h2': '実資金リスクゼロの 2 つの実証トラック。',
+  'eng_p': 'カストディアン、事業会社・商社財務、EEA 決済事業者（PSP）、市場インフラ運用チームとの 60 日間共同実証を受け付けています。',
+  'tracks': [
+   ('Track A · 多者間決済', '60 日間・実資金リスクゼロ相殺パイロット', '最初の 30 日で匿名化済み過去データによる流動性圧縮診断を実施し、後半 30 日で Taurus・Sygnum・Fireblocks・Safe のテストネット Vault 連携を検証します。', 'zkfmi.com の 60 日パイロット詳細', ZK + 'ja/pilot.html'),
+   ('Track B · 債権化・与信', 'マルチプロバイダ債権化 PoC', '組成・与信・秘匿保証・資金供給の権限分離と、選択した決済レールとの接続を自社の役割別鍵で評価します。', 'aethel.fi の PoC 詳細', AETHEL + 'ja/#pilot'),
   ],
-  'who': '営業窓口も入力フォームもありません。作業はすべて公開です。zkFMI organisationのissueかdiscussionを開くか、リポジトリから始めてください。',
-  'pilot_a': 'GitHubのzkFMI', 'pilot_b': 'はじめかた',
+  'gate_h3': 'ガバナンス・非カストディ原則・本番監査ゲート',
+  'gate_p': '本ソフトウェア群は独自トークンを持たず、顧客資金および署名鍵を一切預からない非カストディ型のオープンソース（Rust / Solidity）として公開されています。実資金を用いた本番稼働にあたっては、独立第三者機関によるスマートコントラクト監査および暗号監査、HSM 鍵管理連携、ならびに各法域における決済ファイナリティの法的確認を必須ゲートとしています。60 日間の共同実証（パイロット）はすべて匿名化済みの過去取引データおよびテストネット上の非カストディ Vault のみで実施され、実資金リスクは一切発生しません。',
+  'eng_a': '60 日パイロット案内', 'eng_b': 'GitHub Organization',
 
-  'f_tag': f'{WORDMARK}（Aemeth）· zkFMIの開発元',
-  'f_note': f'{WORDMARK}はプロジェクトのブランド、zkFMIは技術、Aethelは債権アプリケーションです。研究段階であることと限界は、主張のあるページすべてに書いています。',
+  'f_tag': f'{WORDMARK}（Aemeth）· 金融市場インフラ開発スタジオ',
+  'f_note': f'{WORDMARK}は金融市場インフラ基盤 zkFMI と支払ストリーム債権基盤 Aethel を開発しています。非カストディ・独自トークンなし。',
   'skip': '本文へ移動', 'lang': 'EN', 'lang_href': '../', 'lang_code': 'en', 'navlabel': 'メイン',
  },
 }
-
-
-def flow_svg(d):
-    """Three stations, one sealed commitment passing over all of them."""
-    xs = [0, 370, 740]
-    W, BW, BH, Y = 1080, 340, 190, 96
-    parts = [f'<svg viewBox="0 0 {W} {BH + Y + 10}" role="img" aria-label="{escape(d["works_h2"])}">']
-    # seal at the left, spine across, lock at the right
-    parts.append('<path class="seal" d="M4 40 l16 -22 h40 l16 22 l-16 22 h-40 z"/>')
-    parts.append('<text class="cap" x="40" y="44" text-anchor="middle">C</text>')
-    parts.append(f'<path class="spine" d="M84 40 H{W - 58}"/>')
-    parts.append(f'<text class="cap" x="100" y="28">{escape(d["flow_seal"])}</text>')
-    parts.append(f'<rect class="box" x="{W - 50}" y="22" width="50" height="36" rx="18"/>')
-    parts.append(f'<path class="seal" d="M{W - 31} 39 v-6 a6 6 0 0 1 12 0 v6 M{W - 34} 39 h18 v10 h-18 z"/>')
-    parts.append(f'<text class="cap" x="{W // 2}" y="72" text-anchor="middle">{escape(d["flow_spine"])}</text>')
-    for i, (x, (lbl, ttl, lines)) in enumerate(zip(xs, d['flow'])):
-        cx = x + BW // 2
-        parts.append(f'<rect class="box" x="{x}" y="{Y}" width="{BW}" height="{BH}" rx="12"/>')
-        parts.append(f'<path class="spine" d="M{cx} 40 V{Y}"/>')
-        parts.append(f'<circle cx="{cx}" cy="40" r="5" fill="var(--night-aleph)"/>')
-        parts.append(f'<text class="lbl" x="{x + 28}" y="{Y + 38}">{escape(lbl)}</text>')
-        parts.append(f'<text class="ttl" x="{x + 28}" y="{Y + 74}">{escape(ttl)}</text>')
-        for j, ln in enumerate(lines):
-            parts.append(f'<text class="txt" x="{x + 28}" y="{Y + 108 + j * 22}">{escape(ln)}</text>')
-        if i < 2:
-            ax = x + BW
-            parts.append(f'<path class="arrow" d="M{ax + 4} {Y + BH // 2} H{ax + 26} m-7 -6 l7 6 l-7 6"/>')
-    parts.append('</svg>')
-    return ''.join(parts)
 
 
 def render(lang):
@@ -230,19 +138,20 @@ def render(lang):
     p = '../' if ja else './'
     path = '/ja/' if ja else '/'
     nav = ''.join(f'<a href="#{k}">{escape(v)}</a>' for k, v in d['nav'])
+    nav += ''.join(f'<a class="ext" href="{href}">{escape(lbl)} ↗</a>' for lbl, href in d['nav_ext'])
     hero_note = ''.join(f'<span>{escape(s)}</span>' for s in d['hero_note'])
-    cols = ''.join(
+    pillars = ''.join(
         f'<div class="col {cls}"><span class="kicker">{escape(k)}</span><h3>{escape(t)}</h3><p>{escape(b)}</p>'
         f'<a class="more" href="{href}">{escape(more)} <span class="arr">↗</span></a></div>'
-        for k, t, b, more, href, cls in d['cols'])
-    modules = ''.join(
-        f'<a class="module {cls}" href="{href}"><span class="kicker">{escape(k)}</span><b>{escape(t)}</b><p>{escape(b)}</p></a>'
-        for k, t, b, href, cls in d['modules'])
-    stats = ''.join(f'<div class="stat"><b>{escape(n)}</b><span>{escape(s)}</span></div>' for n, s in d['stats'])
-    steps = ''.join(f'<li><h3>{escape(t)}</h3><p>{escape(b)}</p></li>' for t, b in d['steps'])
-    flow_list = ''.join(f'<li><span class="lbl">{escape(l)}</span><b>{escape(t)}</b><p>{escape(" ".join(ls))}</p></li>' for l, t, ls in d['flow'])
+        for k, t, b, more, href, cls in d['pillars'])
+    laws = ''.join(f'<li><b>{escape(t)}</b><span>{escape(b)}</span></li>' for t, b in d['laws'])
+    tracks = ''.join(
+        f'<div class="track"><span class="kicker">{escape(k)}</span><h3>{escape(t)}</h3><p>{escape(b)}</p>'
+        f'<a class="more" href="{href}">{escape(more)} <span class="arr">↗</span></a></div>'
+        for k, t, b, more, href in d['tracks'])
     src = ' · '.join(f'<a href="{href}">{escape(t)}</a>' for t, href in d['src'])
     zk = ZK + ('ja/' if ja else '')
+    aethel = AETHEL + ('ja/' if ja else '')
     return f'''<!doctype html>
 <html lang="{lang}">
 <head>
@@ -280,36 +189,19 @@ def render(lang):
 <p class="eyebrow">{escape(d['eyebrow'])}</p>
 <h1>{escape(d['h1'])}</h1>
 <p class="lede">{escape(d['lede'])}</p>
-<div class="actions"><a class="btn primary" href="#works">{escape(d['cta'])} <span class="arr">↓</span></a><a class="btn" href="#pilot">{escape(d['cta2'])} <span class="arr">→</span></a></div>
+<div class="actions"><a class="btn primary" href="{d['cta_href']}">{escape(d['cta'])} <span class="arr">↗</span></a><a class="btn" href="{d['cta2_href']}">{escape(d['cta2'])} <span class="arr">↓</span></a></div>
 <p class="hero-note">{hero_note}</p>
 </div>
 <figure class="glyph" aria-hidden="true"><svg viewBox="-10 -10 120 120"><circle class="ring" cx="50" cy="50" r="58"/><path d="{GLYPH_HERO}"/></svg><figcaption>{escape(d['glyph_cap'])}</figcaption></figure>
 </div></section>
 
-<section class="section" id="build"><div class="wrap">
-<div class="head"><p class="eyebrow">{escape(d['build_eb'])}</p><div><h2>{escape(d['build_h2'])}</h2><p>{escape(d['build_p'])}</p></div></div>
-<div class="cols">{cols}</div>
+<section class="section" id="pillars"><div class="wrap">
+<div class="head"><p class="eyebrow">{escape(d['pil_eb'])}</p><div><h2>{escape(d['pil_h2'])}</h2><p>{escape(d['pil_p'])}</p></div></div>
+<div class="cols">{pillars}</div>
 </div></section>
 
-<section class="section night" id="works"><div class="wrap">
-<div class="head"><p class="eyebrow">{escape(d['works_eb'])}</p><div><h2>{escape(d['works_h2'])}</h2><p>{escape(d['works_p'])}</p></div></div>
-<div class="flow">{flow_svg(d)}</div>
-<ol class="flow-list">{flow_list}</ol>
-<p class="flow-note">{escape(d['flow_note'])}</p>
-<div class="modules">{modules}</div>
-<div class="actions"><a class="btn primary" href="{zk}docs/architecture.html">{escape(d['works_a'])} <span class="arr">↗</span></a><a class="btn" href="{GITHUB}">{escape(d['works_b'])} <span class="arr">↗</span></a></div>
-</div></section>
-
-<section class="section" id="evidence"><div class="wrap">
-<div class="head"><p class="eyebrow">{escape(d['ev_eb'])}</p><div><h2>{escape(d['ev_h2'])}</h2><p>{escape(d['ev_p'])}</p></div></div>
-<div class="stats">{stats}</div>
-<p class="dated">{escape(d['dated'])}</p>
-<div class="boundary"><h3>{escape(d['bd_h3'])}</h3><div><p>{escape(d['bd_p'])}</p>
-<div class="actions"><a class="btn" href="{zk}docs/status.html">{escape(d['ev_a'])} <span class="arr">↗</span></a><a class="btn" href="{zk}docs/measurements.html">{escape(d['ev_b'])} <span class="arr">↗</span></a></div></div></div>
-</div></section>
-
-<section class="section paper-2" id="name"><div class="wrap">
-<div class="head"><p class="eyebrow">{escape(d['name_eb'])}</p><div><h2>{escape(d['name_h2'])}</h2></div></div>
+<section class="section night" id="principle"><div class="wrap">
+<div class="head"><p class="eyebrow">{escape(d['pr_eb'])}</p><div><h2>{escape(d['pr_h2'])}</h2></div></div>
 <div class="name">
 <div class="name-demo" id="letter-demo">
 {wm()}
@@ -317,21 +209,32 @@ def render(lang):
 <div class="state"><span class="dot"></span><span class="state-text">{escape(d['state_on'])}</span></div>
 <div><button type="button" aria-pressed="false" data-erase="{escape(d['erase'])}" data-restore="{escape(d['restore'])}" data-on="{escape(d['state_on'])}" data-off="{escape(d['state_off'])}">{escape(d['erase'])}</button></div>
 </div>
-<div><p class="quote">{escape(d['quote'])}</p><p>{escape(d['name_p'])}</p><p class="src">{src}</p></div>
+<div>
+<p class="quote">{escape(d['quote'])}</p>
+<p class="pr-copy">{escape(d['name_p'])}</p>
+<ul class="laws">{laws}</ul>
+<p class="src">{src}</p>
+</div>
 </div>
 </div></section>
 
-<section class="section" id="pilot"><div class="wrap">
-<div class="head"><p class="eyebrow">{escape(d['pilot_eb'])}</p><div><h2>{escape(d['pilot_h2'])}</h2><p>{escape(d['pilot_p'])}</p></div></div>
-<ol class="steps">{steps}</ol>
-<div class="who"><p>{escape(d['who'])}</p><div class="actions"><a class="btn primary" href="{GITHUB}">{escape(d['pilot_a'])} <span class="arr">↗</span></a><a class="btn" href="{zk}docs/get-started.html">{escape(d['pilot_b'])} <span class="arr">↗</span></a></div></div>
+<section class="section" id="engage"><div class="wrap">
+<div class="head"><p class="eyebrow">{escape(d['eng_eb'])}</p><div><h2>{escape(d['eng_h2'])}</h2><p>{escape(d['eng_p'])}</p></div></div>
+<div class="tracks">{tracks}</div>
+<div class="gate">
+<h3>{escape(d['gate_h3'])}</h3>
+<div>
+<p>{escape(d['gate_p'])}</p>
+<div class="actions"><a class="btn primary" href="{zk}pilot.html">{escape(d['eng_a'])} <span class="arr">↗</span></a><a class="btn" href="{GITHUB}">{escape(d['eng_b'])} <span class="arr">↗</span></a></div>
+</div>
+</div>
 </div></section>
 </main>
 
 <footer><div class="wrap">
 <div><a href="{p}" aria-label="{WORDMARK} home">{wm()}</a><p class="tag">{escape(d['f_tag'])}</p></div>
 <p class="note">{escape(d['f_note'])}</p>
-<div class="end"><span>© 2026 {WORDMARK}</span><a href="{zk}">zkfmi.com</a><a href="{AETHEL}{'ja/' if ja else ''}">aethel.fi</a><a href="{GITHUB}/aemeth">GitHub</a></div>
+<div class="end"><span>© 2026 {WORDMARK}</span><a href="{zk}">zkfmi.com</a><a href="{aethel}">aethel.fi</a><a href="{GITHUB}">GitHub</a></div>
 </div></footer>
 <script src="{p}site.js" defer></script>
 </body>
@@ -358,4 +261,4 @@ if __name__ == '__main__':
     (OUT / '404.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found — æmeth</title><link rel="stylesheet" href="' + BASE + '/style.css">' + PLAUSIBLE + '<main class="wrap" style="padding:6rem 0"><h1>Page not found</h1><p><a class="btn" href="' + BASE + '/">Return to æmeth</a></p></main></html>')
     (OUT / 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: ' + BASE + '/sitemap.xml\n')
     (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join('<url><loc>' + BASE + q + '</loc></url>' for q in ('/', '/ja/')) + '</urlset>')
-    print('Built æmeth (wordmark: %s) → public/' % WORDMARK)
+    print('Built æmeth zero-base (wordmark: %s) → public/' % WORDMARK)
