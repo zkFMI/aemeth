@@ -30,6 +30,10 @@ def wm(cls=''):
     return f'<span class="wm{uc}{(" " + cls) if cls else ""}"><span class="ae">{lig}</span>{rest}</span>'
 
 
+def phr(s):
+    return escape(s).replace('||', '<br>').replace('|', '<wbr>').replace('~', '&nbsp;')
+
+
 COPY = {
  'en': {
   'title': f'{WORDMARK} · Financial Infrastructure Studio',
@@ -86,15 +90,15 @@ COPY = {
   'nav': [('pillars', 'プロダクト'), ('principle', '名前の由来'), ('engage', 'パイロット導入')],
   'nav_ext': [('zkFMI', ZK + 'ja/'), ('Aethel', AETHEL + 'ja/')],
   'eyebrow': f'{WORDMARK} · 金融インフラ開発スタジオ · aemeth.fi',
-  'h1': '必要な検証を通過したときに、決済が進む。',
-  'lede': f'{WORDMARK}（エメス）は、参加者自身が管理する運用構成向けに、金融市場インフラ（zkFMI）と継続支払ストリーム債権基盤（Aethel）を開発しています。',
+  'h1': '必要な検証を|通過したときに、||決済が進む。',
+  'lede': f'{WORDMARK}（エメス）は、|参加者自身が|管理する|運用構成向けに、|金融市場インフラ（zkFMI）と|継続支払ストリーム債権基盤（Aethel）を|開発しています。',
   'cta': 'zkFMI を見る', 'cta_href': ZK + 'ja/',
   'cta2': 'パイロット導入', 'cta2_href': '#engage',
   'hero_note': ['参加者による鍵管理', 'ハイブリッド耐量子対応', 'オープンソース', '独自トークン不要'],
   'glyph_cap': f'{WORDMARK[0]} · 消してはいけない先頭の一文字',
 
   'pil_eb': '2つのプロダクト',
-  'pil_h2': '金融市場インフラと債権を支える、2つの基盤。',
+  'pil_h2': '金融市場インフラと|債権を支える、|2~つの基盤。',
   'pil_p': '単体でも連携でも構成でき、資産の正本と資産移転鍵は参加者の管理下に残ります。',
   'pillars': [
    ('01 · モジュール型金融市場インフラ', 'zkFMI', '単一台帳 DvP、アダプタ署名 PvP ライブラリ、分散型中央清算（DeCCP）、秘匿適格性確認（DeKYX）、証明付き支払指図（zkPI）を提供します。', 'zkfmi.com を見る', ZK + 'ja/', ''),
@@ -102,7 +106,7 @@ COPY = {
   ],
 
   'pr_eb': '「æmeth」の由来',
-  'pr_h2': '一文字の証明が、決済を動かし、暴走を止める。',
+  'pr_h2': '一文字の証明が、|決済を動かし、|暴走を止める。',
   'quote': 'プラハの伝承では「אמת（真理）」と刻むと動き出し、先頭の一文字を消すと「מת（死）」となって止まります。',
   'name_p': 'Aemeth の先頭を合字「æ」で表した社名はこの原則に由来します。必要な証明と決済証跡が揃うときだけ状態が進み、欠ければ停止します。',
   'laws': [
@@ -115,13 +119,13 @@ COPY = {
   'state_on': '検証通過 · 実行可能', 'state_off': '検証不足 · 停止',
 
   'eng_eb': 'パイロット導入',
-  'eng_h2': '管理された検証環境から始める、2つのパイロット。',
+  'eng_h2': '管理された|検証環境から始める、|2~つのパイロット。',
   'eng_p': '銀行、事業会社財務、PSP、信用保険・保証会社、カストディアン向け。',
   'tracks': [
-   ('Pilot 01 · 金融市場インフラ', 'zkFMI インフラ検証パイロット', '同時受渡 DvP・PvP・DeCCP 清算の検証、または USDC・EURC の 60 日間ネッティング検証を選べます。', 'zkfmi.com でパイロットを見る', ZK + 'ja/#pilot'),
-   ('Pilot 02 · ストリーム債権構造化', 'Aethel ストリーム債権検証', 'ストリーム登録、小口化・損失区分、保証・決済レール連携をテスト環境で検証します。', 'aethel.fi でパイロットを見る', AETHEL + 'ja/#pilot'),
+   ('Pilot 01 · 金融市場インフラ', 'zkFMI~インフラ検証|パイロット', '同時受渡 DvP・PvP・DeCCP 清算の検証、または USDC・EURC の 60 日間ネッティング検証を選べます。', 'zkfmi.com でパイロットを見る', ZK + 'ja/#pilot'),
+   ('Pilot 02 · ストリーム債権構造化', 'Aethel~ストリーム債権|検証', 'ストリーム登録、小口化・損失区分、保証・決済レール連携をテスト環境で検証します。', 'aethel.fi でパイロットを見る', AETHEL + 'ja/#pilot'),
   ],
-  'gate_h3': '研究段階・監査方針',
+  'gate_h3': '研究段階・|監査方針',
   'gate_p': '検証環境向けの研究段階のソフトウェアです。実資産を投入しないでください。本番利用に向けた独立セキュリティ監査は未完了であり、導入には法域ごとの法的・運用評価が必要です。',
   'eng_a': 'zkFMI パイロット案内', 'eng_b': 'GitHub を見る',
 
@@ -141,12 +145,12 @@ def render(lang):
     nav += ''.join(f'<a class="ext" href="{href}">{escape(lbl)} ↗</a>' for lbl, href in d['nav_ext'])
     hero_note = ''.join(f'<span>{escape(s)}</span>' for s in d['hero_note'])
     pillars = ''.join(
-        f'<div class="col {cls}"><span class="kicker">{escape(k)}</span><h3>{escape(t)}</h3><p>{escape(b)}</p>'
+        f'<div class="col {cls}"><span class="kicker">{escape(k)}</span><h3>{phr(t)}</h3><p>{escape(b)}</p>'
         f'<a class="more" href="{href}">{escape(more)} <span class="arr">↗</span></a></div>'
         for k, t, b, more, href, cls in d['pillars'])
     laws = ''.join(f'<li><b>{escape(t)}</b><span>{escape(b)}</span></li>' for t, b in d['laws'])
     tracks = ''.join(
-        f'<div class="track"><span class="kicker">{escape(k)}</span><h3>{escape(t)}</h3><p>{escape(b)}</p>'
+        f'<div class="track"><span class="kicker">{escape(k)}</span><h3>{phr(t)}</h3><p>{escape(b)}</p>'
         f'<a class="more" href="{href}">{escape(more)} <span class="arr">↗</span></a></div>'
         for k, t, b, more, href in d['tracks'])
     src = ' · '.join(f'<a href="{href}">{escape(t)}</a>' for t, href in d['src'])
@@ -187,8 +191,8 @@ def render(lang):
 <section class="hero"><div class="wrap">
 <div>
 <p class="eyebrow">{escape(d['eyebrow'])}</p>
-<h1>{escape(d['h1'])}</h1>
-<p class="lede">{escape(d['lede'])}</p>
+<h1>{phr(d['h1'])}</h1>
+<p class="lede">{phr(d['lede'])}</p>
 <div class="actions"><a class="btn primary" href="{d['cta_href']}">{escape(d['cta'])} <span class="arr">↗</span></a><a class="btn" href="{d['cta2_href']}">{escape(d['cta2'])} <span class="arr">↓</span></a></div>
 <p class="hero-note">{hero_note}</p>
 </div>
@@ -196,12 +200,12 @@ def render(lang):
 </div></section>
 
 <section class="section" id="pillars"><div class="wrap">
-<div class="head"><p class="eyebrow">{escape(d['pil_eb'])}</p><div><h2>{escape(d['pil_h2'])}</h2><p>{escape(d['pil_p'])}</p></div></div>
+<div class="head"><p class="eyebrow">{escape(d['pil_eb'])}</p><div><h2>{phr(d['pil_h2'])}</h2><p>{escape(d['pil_p'])}</p></div></div>
 <div class="cols">{pillars}</div>
 </div></section>
 
 <section class="section night" id="principle"><div class="wrap">
-<div class="head"><p class="eyebrow">{escape(d['pr_eb'])}</p><div><h2>{escape(d['pr_h2'])}</h2></div></div>
+<div class="head"><p class="eyebrow">{escape(d['pr_eb'])}</p><div><h2>{phr(d['pr_h2'])}</h2></div></div>
 <div class="name">
 <div class="name-demo" id="letter-demo">
 {wm()}
@@ -219,10 +223,10 @@ def render(lang):
 </div></section>
 
 <section class="section" id="engage"><div class="wrap">
-<div class="head"><p class="eyebrow">{escape(d['eng_eb'])}</p><div><h2>{escape(d['eng_h2'])}</h2><p>{escape(d['eng_p'])}</p></div></div>
+<div class="head"><p class="eyebrow">{escape(d['eng_eb'])}</p><div><h2>{phr(d['eng_h2'])}</h2><p>{escape(d['eng_p'])}</p></div></div>
 <div class="tracks">{tracks}</div>
 <div class="gate">
-<h3>{escape(d['gate_h3'])}</h3>
+<h3>{phr(d['gate_h3'])}</h3>
 <div>
 <p>{escape(d['gate_p'])}</p>
 <div class="actions"><a class="btn primary" href="{zk}#pilot">{escape(d['eng_a'])} <span class="arr">↗</span></a><a class="btn" href="{GITHUB}">{escape(d['eng_b'])} <span class="arr">↗</span></a></div>
